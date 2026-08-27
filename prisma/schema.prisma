@@ -87,8 +87,8 @@ model CML {
   id                       String         @id @default(uuid()) @db.Uuid
   equipmentId              String         @db.Uuid
   label                    String
-  nominalThickness         Decimal
-  minimumRequiredThickness Decimal
+  nominalThickness         Decimal        @db.Decimal(6, 3)
+  minimumRequiredThickness Decimal        @db.Decimal(6, 3)
   inspectionCode           InspectionCode
   status                   CmlStatus      @default(ACTIVE)
   createdAt                DateTime       @default(now())
@@ -104,7 +104,7 @@ model Reading {
   id            String   @id @default(uuid()) @db.Uuid
   cmlId         String   @db.Uuid
   readingDate   DateTime @db.Date
-  thickness     Decimal
+  thickness     Decimal  @db.Decimal(6, 3)
   inspectorName String?
   notes         String?
   createdAt     DateTime @default(now())
