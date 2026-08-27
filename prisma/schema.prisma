@@ -6,3 +6,110 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Role {
+  ADMIN
+  VIEWER
+}
+
+enum EquipmentType {
+  PRESSURE_VESSEL
+  PIPING
+  TANK
+  OTHER
+}
+
+enum InspectionCode {
+  API_510
+  API_570
+  API_653
+  OTHER
+}
+
+enum CmlStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Organization {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users      User[]
+  facilities Facility[]
+}
+
+model User {
+  id             String   @id @db.Uuid
+  organizationId String   @db.Uuid
+  email          String   @unique
+  role           Role
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model Facility {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  name           String
+  location       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  equipment    Equipment[]
+
+  @@index([organizationId])
+}
+
+model Equipment {
+  id            String        @id @default(uuid()) @db.Uuid
+  facilityId    String        @db.Uuid
+  tag           String
+  description   String?
+  equipmentType EquipmentType
+  material      String?
+  installDate   DateTime?     @db.Date
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+  cmls     CML[]
+
+  @@unique([facilityId, tag])
+}
+
+model CML {
+  id                       String         @id @default(uuid()) @db.Uuid
+  equipmentId              String         @db.Uuid
+  label                    String
+  nominalThickness         Decimal
+  minimumRequiredThickness Decimal
+  inspectionCode           InspectionCode
+  status                   CmlStatus      @default(ACTIVE)
+  createdAt                DateTime       @default(now())
+  updatedAt                DateTime       @updatedAt
+
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  readings  Reading[]
+
+  @@unique([equipmentId, label])
+}
+
+model Reading {
+  id            String   @id @default(uuid()) @db.Uuid
+  cmlId         String   @db.Uuid
+  readingDate   DateTime @db.Date
+  thickness     Decimal
+  inspectorName String?
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  cml CML @relation(fields: [cmlId], references: [id], onDelete: Cascade)
+
+  @@index([cmlId, readingDate])
+}
