@@ -7,6 +7,7 @@ import {
 } from "@/lib/calculations/corrosion";
 import { getCurrentUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
+import { ImportCsv } from "./import-csv";
 import { NewReadingForm } from "./new-reading-form";
 
 export default async function CmlDetailPage({
@@ -140,7 +141,10 @@ export default async function CmlDetailPage({
       </div>
 
       <div>
-        <h2 className="font-medium">Readings</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="font-medium">Readings</h2>
+          <ImportCsv cmlId={cml.id} />
+        </div>
         <div className="mt-4 overflow-x-auto rounded border">
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50">
