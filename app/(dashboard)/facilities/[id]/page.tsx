@@ -45,7 +45,12 @@ export default async function FacilityDetailPage({
           )}
           {facility.equipment.map((item) => (
             <li key={item.id} className="p-4">
-              <p className="font-medium">{item.tag}</p>
+              <Link
+                href={`/facilities/${facility.id}/equipment/${item.id}`}
+                className="font-medium underline"
+              >
+                {item.tag}
+              </Link>
               <p className="text-sm text-gray-600">
                 {item.equipmentType}
                 {item.description ? ` — ${item.description}` : ""}
