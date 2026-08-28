@@ -99,3 +99,75 @@ export async function createCml(input: CreateCmlInput): Promise<CreateCmlResult>
   revalidatePath(`/facilities/${equipment.facilityId}/equipment/${equipment.id}`);
   return { success: true };
 }
+
+export type CreateReadingResult = { success: true } | { success: false; error: string };
+
+interface CreateReadingInput {
+  cmlId: string;
+  readingDate: string;
+  thickness: string;
+  inspectorName: string;
+  notes: string;
+}
+
+export async function createReading(input: CreateReadingInput): Promise<CreateReadingResult> {
+  const currentUser = await getCurrentUser();
+
+  if (!currentUser) {
+    return { success: false, error: "You must be logged in." };
+  }
+
+  if (!input.readingDate) {
+    return { success: false, error: "Reading date is required." };
+  }
+
+  const readingDate = new Date(input.readingDate);
+
+  if (Number.isNaN(readingDate.getTime())) {
+    return { success: false, error: "Invalid reading date." };
+  }
+
+  if (readingDate.getTime() > Date.now()) {
+    return { success: false, error: "Reading date cannot be in the future." };
+  }
+
+  const thickness = Number(input.thickness);
+
+  if (!Number.isFinite(thickness) || thickness <= 0) {
+    return { success: false, error: "Thickness must be a positive number." };
+  }
+
+  const inspectorName = input.inspectorName.trim();
+  const notes = input.notes.trim();
+
+  // Walk the full ownership chain: CML -> Equipment -> Facility -> Organization.
+  const cml = await prisma.cML.findFirst({
+    where: {
+      id: input.cmlId,
+      equipment: { facility: { organizationId: currentUser.organizationId } },
+    },
+    select: { id: true },
+  });
+
+  if (!cml) {
+    return { success: false, error: "CML not found." };
+  }
+
+  try {
+    await prisma.reading.create({
+      data: {
+        cmlId: cml.id,
+        readingDate,
+        thickness,
+        inspectorName: inspectorName || null,
+        notes: notes || null,
+      },
+    });
+  } catch (error) {
+    console.error("[cmls] Failed to create reading.", error);
+    return { success: false, error: "Failed to save reading. Please try again." };
+  }
+
+  revalidatePath(`/cmls/${cml.id}`);
+  return { success: true };
+}
