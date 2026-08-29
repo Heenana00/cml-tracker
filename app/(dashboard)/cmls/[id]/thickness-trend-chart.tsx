@@ -46,6 +46,20 @@ export function ThicknessTrendChart({
     );
   }
 
+  // The Y-axis must always show both threshold lines, not just the readings —
+  // otherwise a reference line outside the readings' own range (e.g. a
+  // minimum well below every recent reading) silently disappears off-chart.
+  const allValues = [
+    ...readings.map((reading) => reading.thickness),
+    nominalThickness,
+    minimumRequiredThickness,
+  ];
+  const dataMin = Math.min(...allValues);
+  const dataMax = Math.max(...allValues);
+  const range = dataMax - dataMin;
+  const padding = range > 0 ? range * 0.1 : Math.max(dataMax * 0.1, 1);
+  const yDomain: [number, number] = [Math.max(0, dataMin - padding), dataMax + padding];
+
   return (
     <div className="h-80 w-full rounded border p-4">
       <ResponsiveContainer width="100%" height="100%">
@@ -69,7 +83,7 @@ export function ThicknessTrendChart({
               fill: AXIS_TEXT_COLOR,
               fontSize: 12,
             }}
-            domain={["auto", "auto"]}
+            domain={yDomain}
           />
           <Tooltip
             content={({ active, payload, label }) => {
