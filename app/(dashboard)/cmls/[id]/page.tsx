@@ -9,6 +9,7 @@ import { getCurrentUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import { ImportCsv } from "./import-csv";
 import { NewReadingForm } from "./new-reading-form";
+import { ThicknessTrendChart } from "./thickness-trend-chart";
 
 export default async function CmlDetailPage({
   params,
@@ -66,6 +67,11 @@ export default async function CmlDetailPage({
     : { dueDate: null, cappedByCode: false };
 
   const readingsMostRecentFirst = [...cml.readings].reverse();
+
+  const chartData = cml.readings.map((reading) => ({
+    readingDate: reading.readingDate.toISOString().slice(0, 10),
+    thickness: reading.thickness.toNumber(),
+  }));
 
   const isOverdue = lifeResult.status === "OK" && (lifeResult.remainingLifeYears ?? 0) < 0;
 
@@ -138,6 +144,17 @@ export default async function CmlDetailPage({
           Calculated estimate — does not replace review by a qualified inspector per applicable
           code.
         </p>
+      </div>
+
+      <div>
+        <h2 className="font-medium">Thickness Trend</h2>
+        <div className="mt-4">
+          <ThicknessTrendChart
+            readings={chartData}
+            nominalThickness={cml.nominalThickness.toNumber()}
+            minimumRequiredThickness={cml.minimumRequiredThickness.toNumber()}
+          />
+        </div>
       </div>
 
       <div>
