@@ -33,6 +33,11 @@ function formatStatus(item: AlertCmlItem): string {
   return `${item.remainingLifeYears.toFixed(2)} years remaining`;
 }
 
+function formatRemainingLife(item: AlertCmlItem): string {
+  if (item.remainingLifeYears === null) return "—";
+  return `${item.remainingLifeYears.toFixed(2)} years`;
+}
+
 /**
  * Plain, table-based HTML with inline styles only — deliberately no
  * external stylesheet, flexbox, or grid, since email clients render a
@@ -54,6 +59,7 @@ export function renderAlertEmailHtml(data: AlertEmailData): string {
             <a href="${escapeHtml(detailUrl)}">${escapeHtml(item.cmlLabel)}</a>
           </td>
           <td style="${statusStyle}">${escapeHtml(formatStatus(item))}</td>
+          <td style="padding:8px;border:1px solid #d1d5db;">${escapeHtml(formatRemainingLife(item))}</td>
           <td style="padding:8px;border:1px solid #d1d5db;">${escapeHtml(item.dueDateIso ?? "—")}</td>
         </tr>`;
     })
@@ -76,6 +82,7 @@ export function renderAlertEmailHtml(data: AlertEmailData): string {
           <th style="padding:8px;border:1px solid #d1d5db;text-align:left;">Equipment</th>
           <th style="padding:8px;border:1px solid #d1d5db;text-align:left;">CML</th>
           <th style="padding:8px;border:1px solid #d1d5db;text-align:left;">Status</th>
+          <th style="padding:8px;border:1px solid #d1d5db;text-align:left;">Remaining Life</th>
           <th style="padding:8px;border:1px solid #d1d5db;text-align:left;">Next Due</th>
         </tr>
       </thead>
