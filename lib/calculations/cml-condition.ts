@@ -67,3 +67,18 @@ export function calculateCmlCondition(input: CmlConditionInput): CmlCondition {
 
   return { rateResult, lifeResult, dueDateResult, latestReading };
 }
+
+/**
+ * A CML is overdue if its calculated due date has already passed, or if
+ * remaining life is already negative (the due date is null in that case per
+ * calculateNextInspectionDueDate's contract, so both triggers must be
+ * checked independently).
+ */
+export function isCmlOverdue(condition: CmlCondition, now: number): boolean {
+  const isOverdueByDate =
+    condition.dueDateResult.dueDate !== null && condition.dueDateResult.dueDate.getTime() < now;
+  const isOverdueByNegativeLife =
+    condition.lifeResult.status === "OK" && (condition.lifeResult.remainingLifeYears ?? 0) < 0;
+
+  return isOverdueByDate || isOverdueByNegativeLife;
+}
