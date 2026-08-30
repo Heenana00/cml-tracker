@@ -126,9 +126,9 @@ export function OverviewTable({ rows }: { rows: CmlOverviewRow[] }) {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded border">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50">
+      <div className="overflow-x-auto rounded border bg-white">
+        <table className="w-full text-left text-sm text-gray-900">
+          <thead className="bg-gray-100 text-gray-700">
             <tr>
               <th className="p-3 font-medium">
                 <button type="button" onClick={() => handleSort("facilityName")}>
@@ -155,7 +155,7 @@ export function OverviewTable({ rows }: { rows: CmlOverviewRow[] }) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y bg-white text-gray-900">
             {sortedRows.length === 0 && (
               <tr>
                 <td colSpan={7} className="p-4 text-gray-600">
