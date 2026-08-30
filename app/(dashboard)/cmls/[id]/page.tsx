@@ -78,12 +78,20 @@ export default async function CmlDetailPage({
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <Link
-          href={`/facilities/${cml.equipment.facilityId}/equipment/${cml.equipment.id}`}
-          className="text-sm underline"
-        >
-          &larr; {cml.equipment.tag}
-        </Link>
+        <div className="flex items-center justify-between">
+          <Link
+            href={`/facilities/${cml.equipment.facilityId}/equipment/${cml.equipment.id}`}
+            className="text-sm underline"
+          >
+            &larr; {cml.equipment.tag}
+          </Link>
+          <a
+            href={`/api/generate-pdf?cmlId=${cml.id}`}
+            className="rounded border px-3 py-1.5 text-sm"
+          >
+            Download PDF Report
+          </a>
+        </div>
         <h1 className="mt-2 text-xl font-semibold">{cml.label}</h1>
         <dl className="mt-2 grid max-w-md grid-cols-2 gap-x-4 gap-y-1 text-sm text-gray-600">
           <dt>Nominal Thickness</dt>
