@@ -28,6 +28,20 @@ export interface ValidateReadingRowsResult {
   invalidRows: RowValidationError[];
 }
 
+/**
+ * Duplicate identity is (readingDate, thickness) only — inspectorName and
+ * notes are metadata, not part of what makes two readings "the same
+ * measurement."
+ */
+export interface ExistingReadingKey {
+  readingDate: string; // ISO yyyy-mm-dd
+  thickness: number;
+}
+
+function makeDuplicateKey(readingDate: string, thickness: number): string {
+  return `${readingDate}::${thickness}`;
+}
+
 type SlashDateFormat = "DMY" | "MDY" | "AMBIGUOUS";
 
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -145,9 +159,23 @@ export function validateThickness(raw: string): { thickness: number | null; erro
 /**
  * Validates raw, mapped CSV rows (all strings, as PapaParse produces them).
  * Used client-side after the user maps CSV columns to our fields.
+ *
+ * `existingReadings` (already saved for this CML) and duplicates within the
+ * uploaded file itself are both checked: a row matching an existing reading,
+ * or matching an earlier row in the same file, on (readingDate, thickness)
+ * is flagged and excluded from validRows rather than silently imported or
+ * silently dropped.
  */
-export function validateReadingRows(rows: RawReadingRow[]): ValidateReadingRowsResult {
+export function validateReadingRows(
+  rows: RawReadingRow[],
+  existingReadings: ExistingReadingKey[] = [],
+): ValidateReadingRowsResult {
   const slashFormat = inferSlashDateFormat(rows.map((row) => row.readingDate));
+
+  const existingKeys = new Set(
+    existingReadings.map((reading) => makeDuplicateKey(reading.readingDate, reading.thickness)),
+  );
+  const seenInFile = new Set<string>();
 
   const validRows: ValidateReadingRowsResult["validRows"] = [];
   const invalidRows: RowValidationError[] = [];
@@ -166,6 +194,22 @@ export function validateReadingRows(rows: RawReadingRow[]): ValidateReadingRowsR
     const { thickness, error: thicknessError } = validateThickness(row.thickness);
     if (thicknessError) {
       errors.push(thicknessError);
+    }
+
+    // Duplicate identity only makes sense once date/thickness themselves are
+    // valid; an unparseable date or thickness has no key to compare.
+    if (errors.length === 0 && isoDate !== null && thickness !== null) {
+      const key = makeDuplicateKey(isoDate, thickness);
+
+      if (existingKeys.has(key)) {
+        errors.push("Duplicate reading — this date and thickness already exists for this CML.");
+      } else if (seenInFile.has(key)) {
+        errors.push(
+          "Duplicate reading — this date and thickness appears more than once in this file.",
+        );
+      } else {
+        seenInFile.add(key);
+      }
     }
 
     if (errors.length > 0 || isoDate === null || thickness === null) {

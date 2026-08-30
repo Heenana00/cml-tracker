@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent } from "react";
 import {
   validateReadingRows,
+  type ExistingReadingKey,
   type RowValidationError,
   type ValidateReadingRowsResult,
 } from "@/lib/csv-import/validate-reading-rows";
@@ -29,7 +30,13 @@ const EMPTY_MAPPING: ColumnMapping = {
   notes: "",
 };
 
-export function ImportCsv({ cmlId }: { cmlId: string }) {
+export function ImportCsv({
+  cmlId,
+  existingReadings,
+}: {
+  cmlId: string;
+  existingReadings: ExistingReadingKey[];
+}) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [stage, setStage] = useState<Stage>("upload");
@@ -92,7 +99,7 @@ export function ImportCsv({ cmlId }: { cmlId: string }) {
       notes: mapping.notes ? (row[mapping.notes] ?? "") : "",
     }));
 
-    setValidation(validateReadingRows(rawRows));
+    setValidation(validateReadingRows(rawRows, existingReadings));
     setSubmitError(null);
     setStage("review");
   }

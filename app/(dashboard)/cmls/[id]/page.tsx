@@ -168,7 +168,7 @@ export default async function CmlDetailPage({
       <div>
         <div className="flex items-center justify-between">
           <h2 className="font-medium">Readings</h2>
-          <ImportCsv cmlId={cml.id} />
+          <ImportCsv cmlId={cml.id} existingReadings={chartData} />
         </div>
         <div className="mt-4 overflow-x-auto rounded border">
           <table className="w-full text-left text-sm">
