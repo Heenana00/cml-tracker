@@ -12,6 +12,15 @@ function getAppUrl(): string {
   return "http://localhost:3000";
 }
 
+// vercel.json's cron config has no way to attach our custom X-Alert-Secret
+// header. Vercel Cron instead automatically sends `Authorization: Bearer
+// <CRON_SECRET>` on every scheduled invocation when a CRON_SECRET env var
+// exists, so scheduled requests authenticate this way instead.
+function isAuthorizedCronRequest(request: Request): boolean {
+  const cronSecret = process.env.CRON_SECRET;
+  return !!cronSecret && request.headers.get("authorization") === `Bearer ${cronSecret}`;
+}
+
 interface SendFailure {
   organizationName: string;
   recipient: string;
@@ -27,8 +36,9 @@ export async function GET(request: Request) {
   }
 
   const providedSecret = request.headers.get("X-Alert-Secret");
+  const isManualRequestAuthorized = !!providedSecret && providedSecret === expectedSecret;
 
-  if (!providedSecret || providedSecret !== expectedSecret) {
+  if (!isManualRequestAuthorized && !isAuthorizedCronRequest(request)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
