@@ -168,7 +168,10 @@ export default async function CmlDetailPage({
       <div>
         <div className="flex items-center justify-between">
           <h2 className="font-medium">Readings</h2>
-          <ImportCsv cmlId={cml.id} existingReadings={chartData} />
+          <div className="flex gap-2">
+            <NewReadingForm cmlId={cml.id} />
+            <ImportCsv cmlId={cml.id} existingReadings={chartData} />
+          </div>
         </div>
         <div className="mt-4 overflow-x-auto rounded border">
           <table className="w-full text-left text-sm">
@@ -199,11 +202,6 @@ export default async function CmlDetailPage({
             </tbody>
           </table>
         </div>
-      </div>
-
-      <div className="max-w-sm rounded border p-4">
-        <h2 className="font-medium">New Reading</h2>
-        <NewReadingForm cmlId={cml.id} />
       </div>
     </div>
   );

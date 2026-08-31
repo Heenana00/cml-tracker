@@ -38,7 +38,10 @@ export default async function FacilityDetailPage({
       </div>
 
       <div>
-        <h2 className="font-medium">Equipment</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="font-medium">Equipment</h2>
+          <NewEquipmentForm facilityId={facility.id} />
+        </div>
         <ul className="mt-4 divide-y rounded border">
           {facility.equipment.length === 0 && (
             <li className="p-4 text-sm text-gray-600">No equipment yet.</li>
@@ -58,11 +61,6 @@ export default async function FacilityDetailPage({
             </li>
           ))}
         </ul>
-      </div>
-
-      <div className="max-w-sm rounded border p-4">
-        <h2 className="font-medium">New Equipment</h2>
-        <NewEquipmentForm facilityId={facility.id} />
       </div>
     </div>
   );

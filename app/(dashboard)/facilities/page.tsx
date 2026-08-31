@@ -19,7 +19,10 @@ export default async function FacilitiesPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-xl font-semibold">Facilities</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl font-semibold">Facilities</h1>
+          <NewFacilityForm />
+        </div>
         <ul className="mt-4 divide-y rounded border">
           {facilities.length === 0 && (
             <li className="p-4 text-sm text-gray-600">No facilities yet.</li>
@@ -35,11 +38,6 @@ export default async function FacilitiesPage() {
             </li>
           ))}
         </ul>
-      </div>
-
-      <div className="max-w-sm rounded border p-4">
-        <h2 className="font-medium">New Facility</h2>
-        <NewFacilityForm />
       </div>
     </div>
   );

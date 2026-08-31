@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { prisma } from "@/lib/prisma";
@@ -35,9 +36,19 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   return (
     <div className="flex min-h-full flex-col">
       <header className="flex items-center justify-between border-b px-6 py-4">
-        <div>
-          <p className="font-semibold">{dbUser.organization.name}</p>
-          <p className="text-sm text-gray-600">{dbUser.email}</p>
+        <div className="flex items-center gap-6">
+          <div>
+            <p className="font-semibold">{dbUser.organization.name}</p>
+            <p className="text-sm text-gray-600">{dbUser.email}</p>
+          </div>
+          <nav className="flex gap-4 text-sm">
+            <Link href="/dashboard" className="underline">
+              Dashboard
+            </Link>
+            <Link href="/facilities" className="underline">
+              Facilities
+            </Link>
+          </nav>
         </div>
         <form action={logout}>
           <button type="submit" className="rounded border px-3 py-1.5 text-sm">

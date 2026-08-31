@@ -67,7 +67,10 @@ export default async function EquipmentDetailPage({
       </div>
 
       <div>
-        <h2 className="font-medium">CMLs</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="font-medium">CMLs</h2>
+          <NewCmlForm equipmentId={equipment.id} />
+        </div>
         <ul className="mt-4 divide-y rounded border">
           {equipment.cmls.length === 0 && (
             <li className="p-4 text-sm text-gray-600">No CMLs yet.</li>
@@ -85,11 +88,6 @@ export default async function EquipmentDetailPage({
             </li>
           ))}
         </ul>
-      </div>
-
-      <div className="max-w-sm rounded border p-4">
-        <h2 className="font-medium">New CML</h2>
-        <NewCmlForm equipmentId={equipment.id} />
       </div>
     </div>
   );
