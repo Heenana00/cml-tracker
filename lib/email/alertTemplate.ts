@@ -75,6 +75,9 @@ export function renderAlertEmailHtml(data: AlertEmailData): string {
       The following condition monitoring locations are overdue for inspection, or due within the
       next 30 days.
     </p>
+    <p style="margin:0 0 16px 0;font-size:12px;color:#6b7280;font-style:italic;">
+      Calculated estimate — does not replace review by a qualified inspector per applicable code.
+    </p>
     <table style="border-collapse:collapse;width:100%;font-size:13px;">
       <thead>
         <tr style="background:#f3f4f6;">
@@ -88,9 +91,6 @@ export function renderAlertEmailHtml(data: AlertEmailData): string {
       </thead>
       <tbody>${rows}</tbody>
     </table>
-    <p style="margin-top:20px;font-size:12px;color:#6b7280;font-style:italic;">
-      Calculated estimate — does not replace review by a qualified inspector per applicable code.
-    </p>
   </body>
 </html>`;
 }
