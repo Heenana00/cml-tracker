@@ -23,10 +23,11 @@ export async function createClient() {
           cookiesToSet.forEach(({ name, value, options }) => {
             cookieStore.set(name, value, options);
           });
-        } catch {
-          // Called from a Server Component, where cookies cannot be set.
-          // The proxy is responsible for refreshing the session in that case.
         }
+        // This setAll call was made from a Server Component, where cookies
+        // cannot be written. It's safe to ignore: proxy.ts refreshes the
+        // session cookie on every request, so the session still stays current.
+        catch {}
       },
     },
   });
