@@ -11,6 +11,8 @@ interface CreateFacilityInput {
   location: string;
 }
 
+const MAX_FIELD_LENGTH = 200;
+
 export async function createFacility(input: CreateFacilityInput): Promise<CreateFacilityResult> {
   const currentUser = await getCurrentUser();
 
@@ -23,6 +25,14 @@ export async function createFacility(input: CreateFacilityInput): Promise<Create
 
   if (!name) {
     return { success: false, error: "Facility name is required." };
+  }
+
+  if (name.length > MAX_FIELD_LENGTH) {
+    return { success: false, error: `Facility name must be ${MAX_FIELD_LENGTH} characters or fewer.` };
+  }
+
+  if (location.length > MAX_FIELD_LENGTH) {
+    return { success: false, error: `Location must be ${MAX_FIELD_LENGTH} characters or fewer.` };
   }
 
   try {
