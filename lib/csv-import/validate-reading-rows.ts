@@ -38,7 +38,12 @@ export interface ExistingReadingKey {
   thickness: number;
 }
 
-function makeDuplicateKey(readingDate: string, thickness: number): string {
+/**
+ * Exported so both the client-side validator (against readings already
+ * loaded for display) and the server route (against a fresh DB query) use
+ * the exact same duplicate-identity rule: (readingDate, thickness) only.
+ */
+export function makeDuplicateKey(readingDate: string, thickness: number): string {
   return `${readingDate}::${thickness}`;
 }
 

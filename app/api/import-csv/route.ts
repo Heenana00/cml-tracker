@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import {
+  makeDuplicateKey,
   revalidateNormalizedRow,
   type NormalizedReadingRow,
   type RowValidationError,
@@ -102,20 +103,64 @@ export async function POST(request: Request) {
     );
   }
 
+  let importedCount: number;
+
   try {
-    await prisma.$transaction(
-      body.rows.map((row) =>
-        prisma.reading.create({
-          data: {
-            cmlId: cml.id,
-            readingDate: new Date(`${row.readingDate}T00:00:00.000Z`),
-            thickness: row.thickness,
-            inspectorName: row.inspectorName,
-            notes: row.notes,
-          },
-        }),
-      ),
-    );
+    // Existence-check and insert happen inside one transaction so a
+    // concurrent import of the same file lands against a consistent view of
+    // the CML's readings, narrowing (though — without a DB unique
+    // constraint, which is intentionally out of scope for this MVP fix —
+    // not fully eliminating) the race between two simultaneous imports both
+    // seeing "no duplicate yet" and both inserting.
+    importedCount = await prisma.$transaction(async (tx) => {
+      // One query for every existing reading on this CML, not one query per
+      // incoming row — duplicate identity is (readingDate, thickness) only,
+      // matching the client-side rule; inspectorName/notes are excluded.
+      const existingReadings = await tx.reading.findMany({
+        where: { cmlId: cml.id },
+        select: { readingDate: true, thickness: true },
+      });
+
+      const existingKeys = new Set(
+        existingReadings.map((reading) =>
+          makeDuplicateKey(reading.readingDate.toISOString().slice(0, 10), reading.thickness.toNumber()),
+        ),
+      );
+
+      const seenInBatch = new Set<string>();
+      const rowsToInsert: NormalizedReadingRow[] = [];
+
+      for (const row of body.rows) {
+        const key = makeDuplicateKey(row.readingDate, row.thickness);
+
+        // Skip rows that already exist in the DB, and skip repeat
+        // occurrences of the same (date, thickness) within this same batch
+        // -- neither is a validation error, and neither should fail the
+        // batch or insert more than one copy.
+        if (existingKeys.has(key) || seenInBatch.has(key)) {
+          continue;
+        }
+
+        seenInBatch.add(key);
+        rowsToInsert.push(row);
+      }
+
+      if (rowsToInsert.length === 0) {
+        return 0;
+      }
+
+      const result = await tx.reading.createMany({
+        data: rowsToInsert.map((row) => ({
+          cmlId: cml.id,
+          readingDate: new Date(`${row.readingDate}T00:00:00.000Z`),
+          thickness: row.thickness,
+          inspectorName: row.inspectorName,
+          notes: row.notes,
+        })),
+      });
+
+      return result.count;
+    });
   } catch (error) {
     console.error("[import-csv] Failed to bulk-insert readings.", error);
     return NextResponse.json(
@@ -126,5 +171,9 @@ export async function POST(request: Request) {
 
   revalidatePath(`/cmls/${cml.id}`);
 
-  return NextResponse.json({ success: true, imported: body.rows.length });
+  return NextResponse.json({
+    success: true,
+    imported: importedCount,
+    skippedDuplicates: body.rows.length - importedCount,
+  });
 }

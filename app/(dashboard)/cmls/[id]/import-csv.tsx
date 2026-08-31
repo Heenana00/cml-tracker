@@ -18,7 +18,7 @@ interface ColumnMapping {
 }
 
 type ImportResponse =
-  | { success: true; imported: number }
+  | { success: true; imported: number; skippedDuplicates: number }
   | { success: false; error: string; rejectedRows?: RowValidationError[] };
 
 type Stage = "upload" | "mapping" | "review" | "submitting" | "done";
@@ -132,7 +132,9 @@ export function ImportCsv({
         return;
       }
 
-      setSubmitResult(`Imported ${data.imported} reading${data.imported === 1 ? "" : "s"}.`);
+      setSubmitResult(
+        `${data.imported} imported, ${data.skippedDuplicates} skipped as duplicate${data.skippedDuplicates === 1 ? "" : "s"}.`,
+      );
       setStage("done");
       router.refresh();
     } catch (error) {
