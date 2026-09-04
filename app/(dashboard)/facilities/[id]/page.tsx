@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
+import { ImportStructureCsv } from "./import-structure-csv";
 import { NewEquipmentForm } from "./new-equipment-form";
 
 export default async function FacilityDetailPage({
@@ -40,7 +41,10 @@ export default async function FacilityDetailPage({
       <div>
         <div className="flex items-center justify-between">
           <h2 className="font-medium">Equipment</h2>
-          <NewEquipmentForm facilityId={facility.id} />
+          <div className="flex gap-2">
+            <NewEquipmentForm facilityId={facility.id} />
+            <ImportStructureCsv facilityId={facility.id} facilityName={facility.name} />
+          </div>
         </div>
         <ul className="mt-4 divide-y rounded border">
           {facility.equipment.length === 0 && (

@@ -1,0 +1,4 @@
+facility,equipmentTag,cmlLabel,nominalThickness,minimumThickness,inspectionCode
+Example Plant,V-101,CML-1-North,12.700,9.500,API_510
+Example Plant,V-101,CML-2-South,12.700,9.500,API_510
+Example Plant,P-200,CML-1,6.350,4.750,API_570
