@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { StatusBadge } from "@/components/ui/status-badge";
 import type { CmlOverviewRow } from "@/lib/dashboard/cml-overview";
 
 type SortColumn = "dueDate" | "remainingLife" | "corrosionRate" | "facilityName";
@@ -87,16 +88,16 @@ export function OverviewTable({ rows }: { rows: CmlOverviewRow[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-gray-200 bg-white p-4">
         <div>
-          <label htmlFor="facilityFilter" className="block text-xs font-medium text-gray-600">
+          <label htmlFor="facilityFilter" className="block text-xs font-medium text-gray-500">
             Facility
           </label>
           <select
             id="facilityFilter"
             value={facilityFilter}
             onChange={(event) => setFacilityFilter(event.target.value)}
-            className="mt-1 rounded border px-3 py-1.5 text-sm"
+            className="mt-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-900"
           >
             <option value={ALL_FACILITIES}>All Facilities</option>
             {facilityOptions.map((facility) => (
@@ -107,14 +108,14 @@ export function OverviewTable({ rows }: { rows: CmlOverviewRow[] }) {
           </select>
         </div>
         <div>
-          <label htmlFor="codeFilter" className="block text-xs font-medium text-gray-600">
+          <label htmlFor="codeFilter" className="block text-xs font-medium text-gray-500">
             Inspection Code
           </label>
           <select
             id="codeFilter"
             value={codeFilter}
             onChange={(event) => setCodeFilter(event.target.value)}
-            className="mt-1 rounded border px-3 py-1.5 text-sm"
+            className="mt-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-900"
           >
             <option value={ALL_CODES}>All Codes</option>
             {codeOptions.map((code) => (
@@ -126,66 +127,74 @@ export function OverviewTable({ rows }: { rows: CmlOverviewRow[] }) {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded border bg-white">
+      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
         <table className="w-full text-left text-sm text-gray-900">
-          <thead className="bg-gray-100 text-gray-700">
+          <thead className="border-b border-gray-200 bg-gray-50 text-xs tracking-wide text-gray-500 uppercase">
             <tr>
-              <th className="p-3 font-medium">
+              <th className="p-3 font-semibold">
                 <button type="button" onClick={() => handleSort("facilityName")}>
                   Facility{sortIndicator("facilityName")}
                 </button>
               </th>
-              <th className="p-3 font-medium">Equipment</th>
-              <th className="p-3 font-medium">CML</th>
-              <th className="p-3 font-medium">Latest Thickness</th>
-              <th className="p-3 font-medium">
+              <th className="p-3 font-semibold">Equipment</th>
+              <th className="p-3 font-semibold">CML</th>
+              <th className="p-3 font-semibold">Latest Thickness</th>
+              <th className="p-3 font-semibold">
                 <button type="button" onClick={() => handleSort("corrosionRate")}>
                   Corrosion Rate{sortIndicator("corrosionRate")}
                 </button>
               </th>
-              <th className="p-3 font-medium">
+              <th className="p-3 font-semibold">
                 <button type="button" onClick={() => handleSort("remainingLife")}>
                   Remaining Life{sortIndicator("remainingLife")}
                 </button>
               </th>
-              <th className="p-3 font-medium">
+              <th className="p-3 font-semibold">Status</th>
+              <th className="p-3 font-semibold">
                 <button type="button" onClick={() => handleSort("dueDate")}>
                   Next Inspection Due{sortIndicator("dueDate")}
                 </button>
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y bg-white text-gray-900">
+          <tbody className="divide-y divide-gray-100">
             {sortedRows.length === 0 && (
               <tr>
-                <td colSpan={7} className="p-4 text-gray-600">
+                <td colSpan={8} className="p-4 text-gray-500">
                   No CMLs match the selected filters.
                 </td>
               </tr>
             )}
             {sortedRows.map((row) => (
-              <tr key={row.id} className={row.isOverdue ? "bg-red-50" : ""}>
+              <tr key={row.id} className={row.isOverdue ? "bg-red-50" : "hover:bg-gray-50"}>
                 <td className="p-3">{row.facilityName}</td>
                 <td className="p-3">{row.equipmentTag}</td>
                 <td className="p-3">
-                  <Link href={`/cmls/${row.id}`} className="underline">
+                  <Link href={`/cmls/${row.id}`} className="font-medium text-slate-900 underline">
                     {row.cmlLabel}
                   </Link>
                 </td>
-                <td className="p-3">
+                <td className="p-3 tabular-nums">
                   {row.latestThickness !== null ? `${row.latestThickness.toFixed(3)} mm` : "—"}
                 </td>
-                <td className="p-3">{formatCorrosionRate(row)}</td>
-                <td className="p-3">{formatRemainingLife(row)}</td>
+                <td className="p-3 tabular-nums">{formatCorrosionRate(row)}</td>
+                <td className="p-3 tabular-nums">{formatRemainingLife(row)}</td>
+                <td className="p-3">
+                  <StatusBadge
+                    status={{
+                      isOverdue: row.isOverdue,
+                      lifeStatus: row.lifeStatus,
+                      remainingLifeYears: row.remainingLifeYears,
+                    }}
+                  />
+                </td>
                 <td className="p-3">
                   {row.isOverdue ? (
                     <span className="font-semibold text-red-700">
-                      OVERDUE{row.dueDateIso ? ` (${row.dueDateIso})` : ""}
+                      {row.dueDateIso ?? "Overdue"}
                     </span>
-                  ) : row.dueDateIso ? (
-                    row.dueDateIso
                   ) : (
-                    "Insufficient data"
+                    (row.dueDateIso ?? "Insufficient data")
                   )}
                 </td>
               </tr>

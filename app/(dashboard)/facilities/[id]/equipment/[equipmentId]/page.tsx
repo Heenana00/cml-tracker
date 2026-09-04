@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { NewCmlForm } from "./new-cml-form";
 
 export default async function EquipmentDetailPage({
@@ -38,10 +39,14 @@ export default async function EquipmentDetailPage({
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <Link href={`/facilities/${equipment.facilityId}`} className="text-sm underline">
-          &larr; {equipment.facility.name}
-        </Link>
-        <h1 className="mt-2 text-xl font-semibold">{equipment.tag}</h1>
+        <Breadcrumbs
+          items={[
+            { label: "Facilities", href: "/facilities" },
+            { label: equipment.facility.name, href: `/facilities/${equipment.facilityId}` },
+            { label: equipment.tag },
+          ]}
+        />
+        <h1 className="mt-2 text-2xl font-semibold text-gray-900">{equipment.tag}</h1>
         <dl className="mt-2 grid max-w-md grid-cols-2 gap-x-4 gap-y-1 text-sm text-gray-600">
           <dt>Type</dt>
           <dd>{equipment.equipmentType}</dd>
@@ -68,26 +73,24 @@ export default async function EquipmentDetailPage({
 
       <div>
         <div className="flex items-center justify-between">
-          <h2 className="font-medium">CMLs</h2>
+          <h2 className="font-semibold text-gray-900">CMLs</h2>
           <NewCmlForm equipmentId={equipment.id} />
         </div>
-        <ul className="mt-4 divide-y rounded border">
+        <div className="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
           {equipment.cmls.length === 0 && (
-            <li className="p-4 text-sm text-gray-600">No CMLs yet.</li>
+            <p className="p-6 text-center text-sm text-gray-500">No CMLs yet.</p>
           )}
           {equipment.cmls.map((cml) => (
-            <li key={cml.id} className="p-4">
-              <Link href={`/cmls/${cml.id}`} className="font-medium underline">
-                {cml.label}
-              </Link>
-              <p className="text-sm text-gray-600">
+            <Link key={cml.id} href={`/cmls/${cml.id}`} className="block p-4 hover:bg-gray-50">
+              <p className="font-medium text-gray-900">{cml.label}</p>
+              <p className="text-sm text-gray-500">
                 Nominal {cml.nominalThickness.toString()} mm — Min required{" "}
                 {cml.minimumRequiredThickness.toString()} mm — {cml.inspectionCode} —{" "}
                 {cml.status}
               </p>
-            </li>
+            </Link>
           ))}
-        </ul>
+        </div>
       </div>
     </div>
   );

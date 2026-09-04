@@ -40,7 +40,7 @@ export function ThicknessTrendChart({
 }: ThicknessTrendChartProps) {
   if (readings.length < 2) {
     return (
-      <div className="flex h-64 items-center justify-center rounded border text-sm text-gray-600">
+      <div className="flex h-64 items-center justify-center rounded-lg border border-gray-200 bg-white text-sm text-gray-500">
         Add at least 2 readings to see a trend.
       </div>
     );
@@ -61,7 +61,7 @@ export function ThicknessTrendChart({
   const yDomain: [number, number] = [Math.max(0, dataMin - padding), dataMax + padding];
 
   return (
-    <div className="h-80 w-full rounded border p-4">
+    <div className="h-80 w-full rounded-lg border border-gray-200 bg-white p-4">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={readings} margin={{ top: 16, right: 16, left: 8, bottom: 8 }}>
           <CartesianGrid strokeDasharray="0" stroke={GRID_COLOR} vertical={false} />

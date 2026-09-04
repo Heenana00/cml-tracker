@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "./actions";
+import { DashboardNav } from "./dashboard-nav";
 
 // This section is authenticated and reads the session on every request; it
 // must never be statically prerendered.
@@ -35,28 +35,28 @@ export default async function DashboardLayout({ children }: { children: ReactNod
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="flex items-center justify-between border-b px-6 py-4">
+      <header className="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-3">
         <div className="flex items-center gap-6">
           <div>
-            <p className="font-semibold">{dbUser.organization.name}</p>
-            <p className="text-sm text-gray-600">{dbUser.email}</p>
+            <p className="font-semibold text-gray-900">CML Tracker</p>
+            <p className="text-xs text-gray-500">
+              {dbUser.organization.name} &middot; {dbUser.email}
+            </p>
           </div>
-          <nav className="flex gap-4 text-sm">
-            <Link href="/dashboard" className="underline">
-              Dashboard
-            </Link>
-            <Link href="/facilities" className="underline">
-              Facilities
-            </Link>
-          </nav>
+          <DashboardNav />
         </div>
         <form action={logout}>
-          <button type="submit" className="rounded border px-3 py-1.5 text-sm">
+          <button
+            type="submit"
+            className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
             Log out
           </button>
         </form>
       </header>
-      <main className="flex-1 p-6">{children}</main>
+      <main className="flex-1 p-6">
+        <div className="mx-auto w-full max-w-6xl">{children}</div>
+      </main>
     </div>
   );
 }

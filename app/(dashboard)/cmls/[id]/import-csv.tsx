@@ -149,7 +149,7 @@ export function ImportCsv({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="rounded border px-3 py-1.5 text-sm"
+        className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
       >
         Import CSV
       </button>
@@ -157,16 +157,16 @@ export function ImportCsv({
   }
 
   return (
-    <div className="rounded border p-4">
+    <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between">
-        <h2 className="font-medium">Import Readings from CSV</h2>
+        <h2 className="font-semibold text-gray-900">Import Readings from CSV</h2>
         <button
           type="button"
           onClick={() => {
             setIsOpen(false);
             resetAll();
           }}
-          className="text-sm underline"
+          className="text-sm text-gray-500 hover:text-gray-900 hover:underline"
         >
           Close
         </button>
@@ -175,17 +175,21 @@ export function ImportCsv({
       {stage === "upload" && (
         <div className="mt-3">
           <input type="file" accept=".csv" onChange={handleFileChange} className="text-sm" />
-          {parseError && <p className="mt-2 text-sm text-red-600">{parseError}</p>}
+          {parseError && (
+            <p className="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              {parseError}
+            </p>
+          )}
         </div>
       )}
 
       {stage === "mapping" && (
         <div className="mt-3 flex flex-col gap-4">
           <div>
-            <p className="text-sm font-medium">Preview (first 10 rows)</p>
-            <div className="mt-2 max-w-full overflow-x-auto rounded border">
+            <p className="text-sm font-medium text-gray-700">Preview (first 10 rows)</p>
+            <div className="mt-2 max-w-full overflow-x-auto rounded-lg border border-gray-200">
               <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50">
+                <thead className="border-b border-gray-200 bg-gray-50 text-gray-500">
                   <tr>
                     {headers.map((header) => (
                       <th key={header} className="p-2 font-medium">
@@ -194,7 +198,7 @@ export function ImportCsv({
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-gray-100 text-gray-900">
                   {rows.slice(0, 10).map((row, index) => (
                     <tr key={index}>
                       {headers.map((header) => (
@@ -242,7 +246,7 @@ export function ImportCsv({
             type="button"
             onClick={handleValidate}
             disabled={!mapping.readingDate || !mapping.thickness}
-            className="w-fit rounded bg-black px-4 py-2 text-sm text-white disabled:opacity-50"
+            className="w-fit rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
           >
             Validate {rows.length} row{rows.length === 1 ? "" : "s"}
           </button>
@@ -251,8 +255,8 @@ export function ImportCsv({
 
       {stage === "review" && validation && (
         <div className="mt-3 flex flex-col gap-4">
-          <p className="text-sm">
-            <span className="font-medium text-green-700">
+          <p className="text-sm text-gray-700">
+            <span className="font-medium text-emerald-700">
               {validation.validRows.length} valid row
               {validation.validRows.length === 1 ? "" : "s"}
             </span>{" "}
@@ -266,18 +270,18 @@ export function ImportCsv({
           </p>
 
           {validation.invalidRows.length > 0 && (
-            <div className="max-h-64 overflow-y-auto rounded border">
+            <div className="max-h-64 overflow-y-auto rounded-lg border border-gray-200">
               <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50">
+                <thead className="border-b border-gray-200 bg-gray-50 text-gray-500">
                   <tr>
                     <th className="p-2 font-medium">Row</th>
                     <th className="p-2 font-medium">Reason</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-gray-100">
                   {validation.invalidRows.map((invalid) => (
                     <tr key={invalid.rowNumber}>
-                      <td className="p-2">{invalid.rowNumber}</td>
+                      <td className="p-2 text-gray-900">{invalid.rowNumber}</td>
                       <td className="p-2 text-red-700">{invalid.errors.join(" ")}</td>
                     </tr>
                   ))}
@@ -286,13 +290,17 @@ export function ImportCsv({
             </div>
           )}
 
-          {submitError && <p className="text-sm text-red-600">{submitError}</p>}
+          {submitError && (
+            <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              {submitError}
+            </p>
+          )}
 
           <div className="flex gap-3">
             <button
               type="button"
               onClick={() => setStage("mapping")}
-              className="rounded border px-4 py-2 text-sm"
+              className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Back
             </button>
@@ -300,7 +308,7 @@ export function ImportCsv({
               type="button"
               onClick={handleConfirmImport}
               disabled={validation.validRows.length === 0}
-              className="rounded bg-black px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
             >
               Import {validation.validRows.length} valid row
               {validation.validRows.length === 1 ? "" : "s"}
@@ -309,18 +317,20 @@ export function ImportCsv({
         </div>
       )}
 
-      {stage === "submitting" && <p className="mt-3 text-sm text-gray-600">Importing…</p>}
+      {stage === "submitting" && <p className="mt-3 text-sm text-gray-500">Importing…</p>}
 
       {stage === "done" && submitResult && (
         <div className="mt-3 flex flex-col gap-3">
-          <p className="text-sm font-medium text-green-700">{submitResult}</p>
+          <p className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">
+            {submitResult}
+          </p>
           <button
             type="button"
             onClick={() => {
               setIsOpen(false);
               resetAll();
             }}
-            className="w-fit rounded border px-4 py-2 text-sm"
+            className="w-fit rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Done
           </button>
@@ -345,11 +355,11 @@ function MappingSelect({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium">{label}</label>
+      <label className="block text-sm font-medium text-gray-700">{label}</label>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-1 w-full rounded border px-3 py-2"
+        className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-slate-500 focus:ring-1 focus:ring-slate-500 focus:outline-none"
       >
         <option value="">{required ? "-- select column --" : "-- none --"}</option>
         {headers.map((header) => (

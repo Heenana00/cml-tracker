@@ -20,24 +20,26 @@ export default async function FacilitiesPage() {
     <div className="flex flex-col gap-8">
       <div>
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">Facilities</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Facilities</h1>
           <NewFacilityForm />
         </div>
-        <ul className="mt-4 divide-y rounded border">
+        <div className="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
           {facilities.length === 0 && (
-            <li className="p-4 text-sm text-gray-600">No facilities yet.</li>
+            <p className="p-6 text-center text-sm text-gray-500">No facilities yet.</p>
           )}
           {facilities.map((facility) => (
-            <li key={facility.id} className="p-4">
-              <Link href={`/facilities/${facility.id}`} className="font-medium underline">
-                {facility.name}
-              </Link>
+            <Link
+              key={facility.id}
+              href={`/facilities/${facility.id}`}
+              className="flex items-center justify-between p-4 hover:bg-gray-50"
+            >
+              <span className="font-medium text-gray-900">{facility.name}</span>
               {facility.location && (
-                <span className="ml-2 text-sm text-gray-600">{facility.location}</span>
+                <span className="text-sm text-gray-500">{facility.location}</span>
               )}
-            </li>
+            </Link>
           ))}
-        </ul>
+        </div>
       </div>
     </div>
   );
